@@ -1,0 +1,165 @@
+---
+name: spec-review
+description: Use this LAST in the Spec stage — a fresh code-cold agent that FIXES the spec instead of listing complaints, and whose clean pass is what the Spec bundle auto-signs on. It is the only independent read the spec ever gets, so it is a gate in fact even though it flips no status itself. You MUST run it after spec-grilling/to-prd/acceptance-criteria/environment-manifest (plus frontend-design for UI and architecture-design for a structure pass) land and before the Spec gate, while the whole bundle is still draft. It auto-fixes decidable facts (stray file paths/signatures in prd.md, dangling `see ADR-NNN`, non-verbatim CONTEXT terms, placeholders, embedded secrets/commands in environment.md) and applies-then-inline-flags contestable judgment fixes (coverage gaps, ADR-worthiness, one-feature-or-two), handing back a cleaned spec, not a punch-list.
+---
+
+## Purpose
+
+**Stage: Spec — the last skill in it, and the only independent read the spec gets.** Everything
+downstream is autonomous and grades itself against `acceptance.md`, which the same run wrote. That makes
+this pass structurally important in a way it was not in the suite this was adapted from: there it tidied
+a spec *before a person read it*, and the person was the real check. Here **there is no person, so this
+is the check** — a fresh, code-cold agent (maker≠checker), never the one that authored the spec, reading
+the whole bundle against `intent.md`.
+
+It **fixes** rather than complains: decidable facts are corrected silently; contestable judgment is
+corrected **and flagged inline**, then mirrored as a `assumptions.md` entry so the call survives outside
+a comment nobody greps for. Withholding a fix to preserve someone's authority made sense when someone
+was about to read it; now it just ships the defect.
+
+Its clean pass is what the bundle's `auto-signed` status rests on. It still flips nothing itself — the
+owning skill does that — but a bundle that signs without this pass has signed on nothing at all.
+
+## When to use / when to skip
+
+**Use:** runs **last in Spec**, after `spec-grilling` (ADRs/CONTEXT.md), `to-prd` (prd.md), `acceptance-criteria`
+(acceptance.md), `environment-manifest` (environment.md), `architecture-design` (architecture.md + its page,
+on a structure pass), and — when the feature has UI — `frontend-design` (the design contract) have all
+landed; immediately before the bundle auto-signs. `architecture-design` runs against a draft
+`acceptance.md`; the two sign together — so nothing in the bundle is signed when you run, every artifact
+is still editable, and a fix you apply costs nobody a re-signature.
+
+**Skip / boundaries (depth: lite escape hatch):**
+- **It signs nothing and flips no status** — each artifact's owning skill does that. But it is the last
+  read before those flips, so treat "blocks nothing" as a statement about mechanism, not about stakes: a
+  defect you leave here reaches the implementer as settled fact.
+- For a one-artifact trivial fix with no cross-artifact relation, a single inline pass without the full
+  bundle is acceptable — but the **default is the full relational grade** anchored on `intent.md`.
+
+## Inputs
+
+Read the full Spec bundle **in this order — `intent.md` first** (everything is graded *relationally*
+against what the user actually asked for):
+
+1. `intent.md` (interview-me / idea-refine) — Outcome · User · Why · Success · Constraints · Out-of-scope.
+   **Read first; it is the oracle of intent.**
+2. ADRs (`docs/adr/ADR-<NNN>-*.md`) + `CONTEXT.md` (spec-grilling) — referenced design substrate.
+3. `prd.md` (to-prd) — Problem · Solution · User Stories · Implementation Decisions · Testing Decisions ·
+   Out of Scope.
+4. `acceptance.md` (acceptance-criteria) — Given/When/Then scenarios, **behavioral-only**, feature-namespaced ids
+   (e.g. `PWR-A1`) back-referencing a story id.
+5. `environment.md` (environment-manifest) — typed rows, closed kind enum {env-var|mcp|service|runtime-dep|fixture|
+   account}; no value column, no command column.
+6. design contract (frontend-design) — **only if the feature has UI**. Read `docs/design.md` alongside it
+   when the repo has one: the contract records only what differs from that file, so an axis marked
+   `inherits:` or `departs:` is complete as written. The three axes that file decides nothing on are the
+   exception, and the split table below says what to do about them.
+7. `architecture.md` + `architecture.html` (architecture-design) — **only if the feature ran a structure
+   pass**. The page carries the markdown's
+   source block verbatim, so the two are one artifact in two forms. `status:` reads `unsigned` here and
+   stays that way — `architecture-design` flips it after this pass comes back clean, and you never flip it
+   yourself. A fixer that also signs off its own fixes is not an independent read.
+
+**Refuse to run** if the minimum bundle (`intent.md` + `prd.md` + `acceptance.md`) cannot be resolved —
+without `intent.md` there is no oracle to grade against. Missing optional items (ADRs, or the design
+contract on a non-UI feature) are soft warnings; proceed. **Run as a fresh, code-cold subagent: the agent
+that authored these artifacts must NOT be the one reviewing them** (maker≠checker; cr-evaluator §"Why
+this stage exists").
+
+## Process
+
+1. **Dispatch a fresh, code-cold subagent.** No author memory, no conversation history from spec-grilling/
+   to-prd. Read the bundle in the order above — `intent.md` first.
+2. **Grade relationally.** For each downstream artifact ask: does it deliver what `intent.md` asked for?
+   Walk the four classic axes (placeholders · internal consistency · scope · ambiguity) PLUS the
+   artifact-boundary rules and the coverage ledger.
+3. **Classify every issue** as **Decidable (fact)** or **Contestable (judgment)** — see the split table. A
+   few rows there are marked **outside your grant**, and those you leave exactly as written; the row says
+   why. Two buckets would otherwise force a third kind of item into one of them, and both of those end in an
+   edit.
+4. **Decidable facts → auto-fix in place**, then re-run the **deterministic re-check** (grep) until it
+   converges. Greppable, so it converges cheaply. No inline flag — it was simply wrong.
+5. **Contestable judgment → apply your best correction in place too**, but **mark each change inline**:
+   `<!-- spec-review: changed X → Y because Z -->`, **and write it to `assumptions.md`** banded by what
+   reversing it would cost (`auto-answer` §4). The inline comment tells the next reader of that line; the
+   ledger entry is what a person actually reads later, and a judgment call recorded only in an HTML
+   comment inside a spec is a call nobody will ever find. **No loop** — one pass.
+6. **Hand back the cleaned spec** + write `spec-review.md` (auto-fixes, flagged judgment changes, coverage
+   ledger, "open the referenced ADRs" list). Nobody opens this at a gate any more, which changes what it
+   is for: it is the record of what an independent reader found, kept so that a defect traced back later
+   has a place it was either caught or missed. Write it for that reader, not for a signer.
+
+## The fact / opinion split
+
+| Issue | Class | Action |
+|---|---|---|
+| File path / signature / driver-or-library internal appears in `prd.md` (prd MUST NOT contain these) | **Decidable** | Strip it; re-home to an ADR reference. Re-check: grep `prd.md` for paths/extensions/signatures. |
+| Dangling `see ADR-NNN` — referenced ADR file does not exist | **Decidable** | Fix the ref or create the missing ADR pointer. Re-check: cross every `ADR-\d+` in prd.md against `docs/adr/`. |
+| `CONTEXT.md` `## Glossary` term used non-verbatim in `prd.md` | **Decidable** | Normalize to the exact `## Glossary` term (prd uses CONTEXT terms verbatim). |
+| Placeholder / `TODO` / `TBD` / incomplete section | **Decidable** | Fill from context or remove. A design-contract axis reading `inherits: docs/design.md` or `departs: docs/design.md` is **not** incomplete — never fill either in. The first points at the decided look, the second at that axis's own `## Departure` block; restating what either already says is the second copy the format exists to prevent. Nor is `architecture.md`'s §8 — see its own row below. |
+| Value or command embedded in `environment.md` (no value column, no command column — structurally illegal) | **Decidable** | Remove. If it is a real secret → also a security STOP (see Red flags). |
+| `acceptance.md` scenario contains a file path / signature / table (behavioral-only) | **Decidable** | Rewrite as an observable outcome. |
+| `architecture.html`'s embedded source block differs from `architecture.md` | **Decidable** | Re-splice the block from the markdown — never retype it. Compare the two byte for byte; a copy that was typed rather than spliced is already drifting while looking exactly like one that is not. This is the last stop before the page auto-signs, and every later reader opens the page rather than the markdown. |
+| An `acceptance.md` scenario traces through no module or seam in `architecture.md` | **Contestable** (spotting it is mechanical; which structure absorbs it is not) | A backstop: `architecture-design` traces the draft first, so a scenario reaching here got past that. Say which of the two you believe is wrong. Where the **structure** is missing a part, draft the trace into `architecture.md` and **flag it inline** with the scenario id. Where you believe the **scenario** is the thing that does not belong, **flag it and change nothing** — that judgement is contestable, and your grant on `acceptance.md` covers a decidable fact, not a call about which side is right. Deleting a scenario is the one correction that cannot be flagged inline, because a removed scenario leaves no line to carry the flag; it would leave no RED test, nothing for `quality-verification` to grade, and the story-coverage checks pass either way. Name it by id in `spec-review.md` instead. Calling it a structural gap when it is a scenario gap is how a structure gets bent around a scenario nobody wanted — and quietly cutting the scenario is how a behaviour ships unguarded. |
+| `architecture.md`'s §8 reads like unfinished work — every row states a question **and a recommended answer** | **Neither — outside your grant** | Leave every row exactly as written, recommended answer included. `architecture-design` owns that section and closes it — taking each row's recommendation and logging it (`auto-answer` §1) — after this pass returns. Answering one here looks like tidying and is not: you would be closing a fork raised by a code-cold sweep, in the file, without the ledger entry that makes it findable. This overrides both standing rules: §8 is not a placeholder to fill and not a contestable item to correct-and-flag. |
+| Acceptance **coverage gap**: a `prd.md` user story or `intent.md` success-criterion with no scenario (every story must map to ≥1 reachable scenario) | **Contestable** | Draft the missing scenario; **flag it inline**. |
+| **ADR-worthiness**: a hard-to-reverse ∧ surprising decision buried in prd prose instead of an ADR | **Contestable** | Propose extracting an ADR; **flag**. |
+| **One feature or two**: `intent.md` describes two independent subsystems crammed into one spec | **Contestable** | Propose the split; **flag**. |
+| Internal contradiction between `prd.md` and an ADR or `acceptance.md` | **Contestable** | Reconcile to one side; **flag the chosen side**. |
+| A design-contract `Quality floor`, `Restraint`, or `Copy-as-design-material` axis reads `inherits: docs/design.md` or `departs: docs/design.md` | **Contestable** (spotting it is mechanical; what the `delta:` says is not) | `docs/design.md` decides the other four axes and holds nothing on these three, so the line points at nothing and Verify would grade the axis against a file with no decision in it. Draft the `delta:` from what this surface decided; **flag it inline**. |
+
+## ADR-open check (risk mitigation / handoff)
+
+Design now lives in **referenced** ADRs that the single Spec gate does not name — so the gate could
+rubber-stamp design it never opened. `spec-review` closes that gap: verify every `see ADR-NNN` in `prd.md`
+(a) resolves to a real ADR file (decidable) and (b) was surfaced inline by `to-prd`; then put the full list
+of referenced ADR ids into `spec-review.md` under `## Open the referenced ADRs` so a later reader can open each at
+the gate. ADR cross-refs are immutable once written — rename/supersede → update referrers in the same commit.
+
+## Rationalizations
+
+- *"The spec looks clean, I'll skip the relational pass."* → The whole value is a fresh code-cold read;
+  the author can't see their own gaps. Do the full grade against `intent.md`.
+- *"I'll just list the issues."* → No. Hand back a **cleaned spec, not a punch-list**. Nobody is going to work a punch-list; the next thing that reads this spec is an implementer that treats it as settled.
+  Apply the fix.
+- *"This judgment call is too risky to change."* → Apply your best correction **and** flag it inline; the
+  entry records what was changed and why. Withholding the fix IS the failure mode.
+- *"I'll loop on the judgment fixes until they're perfect."* → No loop on contestable items — **one pass**
+  is the convergence point. Only decidable facts get the deterministic re-check loop.
+- *"I wrote this spec, I can review it."* → maker≠checker. A fresh code-cold agent reviews, never the author.
+
+## Red flags
+
+- You are the agent that authored the spec → **STOP**; dispatch a fresh code-cold subagent.
+- You are producing a list of complaints instead of edits → **STOP**; fix in place.
+- You are looping on a judgment call → **STOP**; one pass, flag, move on.
+- You silently re-authored a contestable section with no inline flag → **STOP**; every judgment change
+  must be visible.
+- `intent.md` is absent → **refuse to run**; there is no oracle to grade against.
+- An embedded value in `environment.md` looks like a real, committed secret → remove it from the manifest
+  AND treat the exposure as a security STOP per safety rail 2 (`references/safety-rails.md`) — hard halt, reported as it stands.
+
+## Verification (ending criteria)
+
+Done when ALL hold:
+- Every **decidable** check greps clean: no file paths/signatures in `prd.md`; no dangling `ADR-NNN`; no
+  non-verbatim `## Glossary` terms; no placeholders/TODO/TBD; no value/command in `environment.md`; no
+  behavioral-only violations in `acceptance.md`.
+- Every **contestable** change is applied **and** carries an inline `<!-- spec-review: … -->` flag.
+- Every `acceptance.md` scenario id back-references a story id, and every story / `intent.md`
+  success-criterion maps to ≥1 scenario (coverage ledger has no orphan story).
+- `spec-review.md` written with the four stable sections, including `## Open the referenced ADRs`.
+- The bundle is handed back **cleaned** (not a punch-list); judgment changes are flagged
+  and they keep final authority.
+
+## Outputs & handoff contract
+
+- **Emits — fixed spec:** the bundle artifacts (`prd.md`, `acceptance.md`, `environment.md`, `CONTEXT.md`,
+  ADRs) edited in place; decidable facts silently corrected, contestable judgments corrected + inline-flagged.
+- **Emits — `spec-review.md`:** ephemeral, **OUT of the resume-spine** (not a chain link). Stable
+  sections: `## Auto-fixed (facts)` · `## Flagged (judgment — revert if you disagree)` · `## Coverage
+  ledger` (scenario↔story map + any not-reachable classification) · `## Open the referenced ADRs`.
+- **Not a gate:** `spec-review` does **not** flip STATE.md feature state. Each artifact's owning skill signs it after this pass comes back clean, and that
+  (feature `spec → plan`); `spec-review` runs immediately before it.
+- **Stable-section discipline:** it reads consumer artifacts' stable sections (per the registry) and edits
+  those sections in place — it never invents a new artifact or a new stable section.

@@ -1,0 +1,34 @@
+{
+  "name": "auto-achilles-skills",
+  "version": "1.0.0",
+  "description": "Independent, self-contained skill suite that runs the whole development loop unattended: Ideate → Spec → Plan → Implement → Verify → Review → Ship. The agent answers its own design questions from its own recommendations, auto-signs its own artifacts, and squash-merges its own green low/medium-risk work to main — stopping only for credentials, spending money, and publishing to the public.",
+  "author": {
+    "name": "Joey"
+  },
+  "homepage": "https://github.com/celestialdust/auto-achilles-skills",
+  "repository": "https://github.com/celestialdust/auto-achilles-skills",
+  "license": "MIT",
+  "commands": [
+    "./commands/auto.md",
+    "./commands/ideate.md",
+    "./commands/spec.md",
+    "./commands/plan.md",
+    "./commands/implement.md",
+    "./commands/verify.md",
+    "./commands/review.md",
+    "./commands/ship.md",
+    "./commands/orchestrate.md",
+    "./commands/setup.md",
+    "./commands/explain.md",
+    "./commands/quiz.md",
+    "./commands/gauntlet-loop.md"
+  ],
+  "skills": "./skills",
+  "agents": [
+    "./agents/code-reviewer.md",
+    "./agents/security-auditor.md",
+    "./agents/test-engineer.md",
+    "./agents/performance-auditor.md",
+    "./agents/adversarial-reviewer.md"
+  ]
+}

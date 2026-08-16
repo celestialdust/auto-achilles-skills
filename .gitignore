@@ -1,0 +1,13 @@
+
+.DS_Store
+.gauntlet/
+.handoff/
+.ruff_cache/
+**/.frontend-design/
+# and this line is what enforces that rather than a warning in prose.
+# gauntlet-loop scratch — POC-grade work, throwaway by design. Production code never lives here,
+# Private working/handoff docs — owner-only, never published with the skill suite.
+# Vendored visual-companion test harness deps (test-only; see skills/frontend-design/scripts/VENDORED.md).
+# Visual-companion session working dir — holds a live 0600 session key; never commit (SEC-FDM-1, defense-in-depth).
+node_modules/
+skills/frontend-design/scripts/node_modules/

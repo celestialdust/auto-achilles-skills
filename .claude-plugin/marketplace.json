@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "auto-achilles-skills",
+  "description": "Production-grade engineering skills for AI coding agents, run unattended — the full Ideate → Spec → Plan → Implement → Verify → Review → Ship lifecycle with every stage autonomous, a wave-parallel orchestrator, and risk-banded landing: green low/medium work squash-merges to main, high-risk work waits as a draft PR.",
+  "owner": {
+    "name": "Joey",
+    "url": "https://github.com/celestialdust"
+  },
+  "plugins": [
+    {
+      "name": "auto-achilles-skills",
+      "source": {
+        "source": "github",
+        "repo": "celestialdust/auto-achilles-skills"
+      },
+      "description": "40 skills, 5 review personas, and 13 slash commands (/auto runs the whole chain, plus 9 lifecycle and 3 standalone) — covering ideate through ship, with maker≠checker discipline throughout and exactly three things that still need a person: credentials, spending money, publishing to the public.",
+      "homepage": "https://github.com/celestialdust/auto-achilles-skills",
+      "license": "MIT",
+      "keywords": ["skills", "agents", "engineering", "spec", "tdd", "review", "ship", "autonomous", "orchestrator", "lifecycle"]
+    }
+  ]
+}
