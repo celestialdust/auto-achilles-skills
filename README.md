@@ -200,6 +200,41 @@ Skills are plain Markdown — they work with any agent that accepts system promp
 
 ---
 
+## Your first run
+
+```bash
+/setup                      # once per repo — scaffolds the board, the records, the glossary
+/auto add magic-link sign-in to the settings page
+```
+
+`/auto` is the whole thing. What happens, in order:
+
+1. **It asks you up to four questions, once.** Only the ones where a different answer builds a different
+   product — who it's for, what success looks like, the binding constraint. Each carries a recommended
+   answer. Answer them, or don't: unanswered ones take the recommendation, get logged, and it continues.
+2. **Then it goes quiet.** Survey → design decisions and ADRs → PRD → UI exploration → acceptance
+   scenarios → environment manifest → architecture → a code-cold pass over the whole spec → plan and
+   slice DAG → environment probe → waves of implement/verify/review.
+3. **Each slice lands by risk band.** Gates green and LOW or MEDIUM: squash-merged to `main`. HIGH: an
+   open draft PR, left standing for you.
+
+Then read three short things, in this order:
+
+| Where | What it tells you |
+|---|---|
+| the run report | halts first, then any HIGH-band PR waiting, then what merged |
+| `docs/features/<slug>/assumptions.md` | **every decision it took in your place** — the question, the options, the branch, why, and what unwinding it costs. Sorted `costly` first |
+| `docs/merge-log.md` | what reached `main`, under which band, with which gates green |
+
+That ledger is the trade this suite makes. You spend one round of attention at the front instead of a
+dozen sign-offs spread over an afternoon, and you get the decisions back afterwards as a file you can
+scan — or overrule, which appends a new entry and re-derives what depended on it.
+
+**Prefer to drive it stage by stage?** Every stage still has its own command — `/ideate`, `/spec`,
+`/plan`, `/implement`, `/verify`, `/review`, `/ship`. `/auto` just removes the stop between them.
+
+---
+
 ## All 40 Skills
 
 Every skill is a structured workflow — purpose, when-to-use, process, rationalizations, red flags, and verification gates — not a reference doc. The commands above are entry points; you can also reach for any skill directly.
@@ -334,7 +369,14 @@ Shared material in [`references/`](./references/) that skills pull in on demand:
 
 ## Acknowledgments
 
-auto-achilles-skills stands on the shoulders of the open-source agent-skills community. It is modeled on — and owes
+auto-achilles-skills is an adaptation of **[celestialdust/achilles-skills](https://github.com/celestialdust/achilles-skills)**, which owns the
+engineering method this suite runs on — the question trees, the artifact chain, the maker≠checker
+discipline, the slice DAG, all of it. What changed here is narrow and deliberate: where achilles asks a
+person, this one answers itself and writes the answer down; where achilles ends at a pull request, this
+one merges what passed. If you want a human in the loop at Ideate, Spec, and Plan, use achilles — it is
+the better tool for work that has users on it.
+
+It also stands on the shoulders of the open-source agent-skills community, and is modeled on — and owes
 a real debt to — the work of:
 
 - **Matt Pocock — [mattpocock/skills](https://github.com/mattpocock/skills)**
